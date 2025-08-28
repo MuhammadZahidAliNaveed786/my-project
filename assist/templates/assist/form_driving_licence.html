@@ -1,0 +1,65 @@
+{% extends "assist/base.html" %}
+{% block title %}Driving Licence Renewal{% endblock %}
+{% block content %}
+<h2 tabindex="0">Renew your driving licence</h2>
+<p tabindex="0">Please complete the form. Fields marked * are required.</p>
+
+<form method="post">
+  {% csrf_token %}
+  
+  <div>
+    <label for="full_name">Full Name *</label><br>
+    <input type="text" id="full_name" name="full_name" required>
+    <div id="msg_full_name" class="ai-msg" aria-live="polite"></div>
+  </div>
+
+  <div>
+    <label for="dob">Date of Birth (DD/MM/YYYY) *</label><br>
+    <input type="text" id="dob" name="dob" placeholder="e.g. 12/05/1985" required onblur="validateField('dob')">
+    <div id="msg_dob" class="ai-msg" aria-live="polite"></div>
+  </div>
+
+  <div>
+    <label for="postcode">Postcode *</label><br>
+    <input type="text" id="postcode" name="postcode" placeholder="e.g. SW1A 1AA" required onblur="validateField('postcode')">
+    <div id="msg_postcode" class="ai-msg" aria-live="polite"></div>
+  </div>
+
+  <div>
+    <label for="licence_no">Licence Number *</label><br>
+    <input type="text" id="licence_no" name="licence_no" required onblur="validateField('licence')">
+    <div id="msg_licence" class="ai-msg" aria-live="polite"></div>
+  </div>
+
+  <div>
+    <label for="email">Email *</label><br>
+    <input type="email" id="email" name="email" required onblur="validateField('email')">
+    <div id="msg_email" class="ai-msg" aria-live="polite"></div>
+  </div>
+
+  <button type="submit">Submit</button>
+</form>
+
+
+
+
+<script>
+async function validateField(field) {
+  const value = document.getElementById(field === "licence" ? "licence_no" : field).value;
+  if (!value) return;
+
+  const res = await fetch("/api/form-assist", {
+    method: "POST",
+    headers: {"Content-Type":"application/json","X-CSRFToken":"{{ csrf_token }}"},
+    body: JSON.stringify({field, value})
+  });
+
+  const data = await res.json();
+  const msgBox = document.getElementById("msg_" + field);
+  msgBox.style.color = data.status === "error" ? "red" : "green";
+  msgBox.innerText = data.message;
+}
+</script>
+
+
+{% endblock %}

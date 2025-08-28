@@ -1,0 +1,80 @@
+{% extends "assist/base.html" %}
+{% block title %}Inclusive Transport Strategy{% endblock %}
+{% block content %}
+<h2 tabindex="0">Inclusive Transport Strategy</h2>
+
+<article id="policy-text" tabindex="0">
+  <p tabindex="0">
+    This strategy sets out the Government’s plans to make our transport system more inclusive, and to make travel easier for disabled people. While it is focused on the inclusion of disabled people, many of the improvements will also benefit other travellers.
+  </p>
+  <p tabindex="0">
+    By 2030, we envisage equal access for disabled people using the transport system, with assistance if physical infrastructure remains a barrier. Chapter 2 explains why the government has moved from an Accessibility Action Plan to a more holistic Inclusive Transport Strategy, encompassing a wide range of measures to support people with both visible and less visible impairments.
+  </p>
+  <p tabindex="0">
+    The strategy outlines five key themes:
+    <ul>
+      <li>Awareness and enforcement of passenger rights</li>
+      <li>Staff training for better assistance</li>
+      <li>Improved information access</li>
+      <li>Enhanced physical infrastructure</li>
+      <li>New governance and oversight mechanisms</li>
+    </ul>
+  </p>
+</article>
+
+<div class="ai-box" role="region" aria-label="AI Summarizer Tools">
+  <h3 tabindex="0">AI Summarizer</h3>
+  <button onclick="summarize()" tabindex="0">Quick Summary</button>
+  <button onclick="readAloud()" tabindex="0">Read Aloud</button>
+  <button onclick="stopReadAloud()" tabindex="0">Stop Reading</button>
+  <section id="summary-panel" aria-live="polite" style="margin-top:1rem;"></section>
+  <div id="loader" style="display:none; margin-top:1rem; font-style:italic; color:#555;">
+    ⏳ Generating summary, please wait...
+  </div>
+</div>
+
+<script>
+let utterance = null;
+
+window.addEventListener("beforeunload", () => {
+  stopReadAloud();
+});
+
+async function summarize() {
+  const text = document.getElementById("policy-text").innerText;
+  const loader = document.getElementById("loader");
+  const panel = document.getElementById("summary-panel");
+
+  // Show loader
+  loader.style.display = "block";
+  panel.innerText = "";
+
+  try {
+    const res = await fetch("/api/summarize", {
+      method: "POST",
+      headers: {"Content-Type":"application/json","X-CSRFToken":"{{ csrf_token }}"},
+      body: JSON.stringify({ text, mode: "summary" })
+    });
+    const data = await res.json();
+    panel.innerText = data.summary || "⚠️ Could not generate summary.";
+  } catch (e) {
+    panel.innerText = "❌ Error while summarizing.";
+  } finally {
+    loader.style.display = "none";
+  }
+}
+
+function readAloud() {
+  stopReadAloud(); 
+  const msg = document.getElementById("summary-panel").innerText || document.getElementById("policy-text").innerText;
+  utterance = new SpeechSynthesisUtterance(msg);
+  speechSynthesis.speak(utterance);
+}
+
+function stopReadAloud() {
+  if (speechSynthesis.speaking || speechSynthesis.pending) {
+    speechSynthesis.cancel();
+  }
+}
+</script>
+{% endblock %}

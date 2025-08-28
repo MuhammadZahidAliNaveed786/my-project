@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}E-Gov AI Prototype{% endblock %}</title>
+  <style>
+    /* Base styles */
+    body { 
+      font-family: "Arial", sans-serif; 
+      margin: 0; padding: 0; 
+      background: #fff; 
+      color: #0b0c0c; 
+      line-height: 1.6; 
+    }
+
+    a { color: #1d70b8; text-decoration: none; }
+    a:hover, a:focus { text-decoration: underline; }
+
+    /* Accessibility focus */
+    :focus {
+      outline: 3px solid #ffdd00;
+      outline-offset: 2px;
+    }
+
+    header { 
+      background: #0b0c0c; 
+      color: #fff; 
+      padding: 1rem 2rem; 
+    }
+    header h1 { margin: 0; font-size: 1.75rem; }
+
+    nav { margin-top: 0.5rem; }
+    nav a { 
+      color: #fff; 
+      margin-right: 1.5rem; 
+      font-weight: bold; 
+    }
+
+    main { 
+      padding: 2rem; 
+      max-width: 960px; 
+      margin: auto; 
+    }
+
+    footer { 
+      background: #f3f2f1; 
+      padding: 1rem 2rem; 
+      text-align: center; 
+      font-size: 0.9rem; 
+      border-top: 2px solid #dcdcdc; 
+    }
+
+    button { 
+      margin-top: 0.5rem; 
+      padding: 0.6rem 1.2rem; 
+      background: #1d70b8; 
+      color: #fff; 
+      border: none; 
+      border-radius: 4px; 
+      font-size: 1rem; 
+      cursor: pointer; 
+    }
+    button:hover, button:focus { background: #003078; }
+
+    /* AI box */
+    .ai-box { 
+      border: 2px solid #dcdcdc; 
+      padding: 1rem; 
+      margin-top: 1.5rem; 
+      background: #f8f8f8; 
+      border-radius: 6px; 
+    }
+
+    /* Chatbot */
+    .chatbot { 
+      position: fixed; 
+      bottom: 20px; 
+      right: 20px; 
+      width: 320px; 
+      background: #fff; 
+      border: 2px solid #0b0c0c; 
+      border-radius: 6px; 
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15); 
+      font-size: 0.9rem;
+    }
+    .chatbot header { 
+      background: #0b0c0c; 
+      color: #fff; 
+      padding: 0.5rem; 
+      font-size: 1rem; 
+      font-weight: bold; 
+    }
+    .chatbot-messages { 
+      max-height: 220px; 
+      overflow-y: auto; 
+      padding: 0.75rem; 
+    }
+    .chatbot input { 
+      width: 100%; 
+      padding: 0.5rem; 
+      border: 1px solid #ccc; 
+      border-top: 2px solid #0b0c0c; 
+    }
+
+    /* Hide skip link until focus (WCAG pattern) */
+    .skip-link {
+      position: absolute;
+      top: -40px;
+      left: 0;
+      background: #ffdd00;
+      color: #0b0c0c;
+      padding: 8px;
+      z-index: 100;
+    }
+    .skip-link:focus { top: 10px; }
+  </style>
+</head>
+<body>
+
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header role="banner">
+    <h1 tabindex="0">E-Gov AI Prototype</h1>
+    <nav role="navigation" aria-label="Main navigation">
+      <a tabindex="0" href="/">Home</a>
+      <a tabindex="0" href="/forms/driving-licence/renew/">Driving Licence Renewal</a>
+      <a tabindex="0" href="/info/transport-policy/">Transport Policy</a>
+    </nav>
+  </header>
+
+  <main id="main" role="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer role="contentinfo">
+    <p>Prototype for accessibility research | WCAG 2.1 AA compliant</p>
+  </footer>
+
+
+
+ 
+<button id="chatbot-launcher" class="chatbot-launcher"
+        onclick="EGOV_CHAT.toggle(true)" aria-label="Open AI Assistant">
+  💬 AI Help
+</button>
+
+
+<div id="chatbot" class="chatbot" aria-label="AI Assistant" style="display:none;">
+  <header class="chatbot-header">
+    <span class="chatbot-title">AI Assistant</span>
+    <div class="chatbot-actions">
+      <button class="icon-btn" title="Read last reply aloud" aria-label="Read last reply aloud"
+              onclick="EGOV_CHAT.readLast()">
+        🔊
+      </button>
+      <button class="icon-btn" title="Clear conversation" aria-label="Clear conversation"
+              onclick="EGOV_CHAT.clear()">
+        🗑
+      </button>
+      <button class="icon-btn close" id="chatbot-toggle"
+              onclick="EGOV_CHAT.toggle(false)" aria-label="Close chatbot">×</button>
+    </div>
+  </header>
+
+  <div id="chatbot-messages" class="chatbot-messages" aria-live="polite"></div>
+
+  <div class="chatbot-input-area">
+    <label for="chatbot-input" class="visually-hidden">Type your question</label>
+    <input id="chatbot-input" placeholder="Ask me anything… (e.g., renew licence)"
+           aria-label="Chatbot input"
+           onkeydown="if(event.key==='Enter'){EGOV_CHAT.send()}" />
+    <button class="send-btn" onclick="EGOV_CHAT.send()" aria-label="Send message">➤</button>
+  </div>
+</div>
+
+<!-- ===== Styles (accessibility + GOV.UK-ish look) ===== -->
+<style>
+  :root {
+    --gov-text:#0b0c0c; --gov-link:#1d70b8; --gov-focus:#ffdd00; --gov-dark:#0b0c0c;
+  }
+  .chatbot-launcher{
+    position:fixed; bottom:20px; right:20px;
+    background:#1d70b8; color:#fff; border:none; padding:0.7rem 1rem;
+    border-radius:30px; font-size:0.95rem; font-weight:bold; cursor:pointer;
+    box-shadow:0 4px 8px rgba(0,0,0,0.25); z-index:1000;
+  }
+  .chatbot-launcher:hover, .chatbot-launcher:focus{ background:#003078; outline:3px solid var(--gov-focus); outline-offset:2px; }
+
+  .chatbot{
+    position:fixed; bottom:80px; right:20px; width:340px; max-height:70vh; display:flex;
+    flex-direction:column; background:#fff; border:2px solid var(--gov-dark); border-radius:10px;
+    box-shadow:0 6px 16px rgba(0,0,0,0.25); font-size:0.95rem; overflow:hidden; z-index:1000;
+  }
+  .chatbot-header{
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--gov-dark); color:#fff; padding:0.5rem 0.75rem;
+  }
+  .chatbot-title{ font-weight:bold; }
+  .chatbot-actions{ display:flex; gap:6px; align-items:center; }
+  .icon-btn{
+    background:transparent; border:none; color:#fff; cursor:pointer; font-size:1.05rem;
+  }
+  .icon-btn:focus{ outline:3px solid var(--gov-focus); outline-offset:2px; }
+  .icon-btn.close{ font-size:1.4rem; line-height:1; }
+
+  .chatbot-messages{
+    background:#f9f9f9; padding:0.75rem; overflow:auto; flex:1; max-height:50vh;
+  }
+  .msg{ margin:0.4rem 0; padding:0.55rem 0.8rem; border-radius:12px; max-width:85%; word-wrap:break-word; clear:both; }
+  .msg.user{ background:#1d70b8; color:#fff; margin-left:auto; text-align:right; }
+  .msg.ai{ background:#e5e5e5; color:var(--gov-text); margin-right:auto; text-align:left; }
+  .msg.typing{ font-style:italic; opacity:0.8; }
+
+  .chatbot-input-area{
+    display:flex; border-top:1px solid #dcdcdc; background:#fff;
+  }
+  .chatbot-input-area input{
+    flex:1; padding:0.6rem; border:none; font-size:1rem;
+  }
+  .chatbot-input-area input:focus{ outline:3px solid var(--gov-focus); outline-offset:-3px; }
+  .send-btn{
+    background:#1d70b8; color:#fff; border:none; padding:0 1rem; cursor:pointer; font-size:1.1rem;
+  }
+  .send-btn:hover, .send-btn:focus{ background:#003078; outline:3px solid var(--gov-focus); outline-offset:-3px; }
+
+  .visually-hidden{ position:absolute!important; height:1px; width:1px; overflow:hidden; clip:rect(1px,1px,1px,1px); white-space:nowrap; }
+</style>
+
+
+<script>
+
+const EGOV_CHAT = (() => {
+  const elLauncher = () => document.getElementById('chatbot-launcher');
+  const elBox = () => document.getElementById('chatbot');
+  const elMessages = () => document.getElementById('chatbot-messages');
+  const elInput = () => document.getElementById('chatbot-input');
+  const STORE_KEY = 'egov_chat_history_v1';
+
+  function getCookie(name){
+    const m = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+    return m ? m.pop() : '';
+  }
+  function focusInput(){ setTimeout(() => elInput().focus(), 50); }
+
+
+  function toggle(open){
+    const box = elBox(), launcher = elLauncher();
+    if(open){ box.style.display = 'flex'; launcher.style.display = 'none'; renderHistory(); focusInput(); }
+    else { box.style.display = 'none'; launcher.style.display = 'inline-block'; }
+  }
+
+
+  function loadHistory(){
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); }
+    catch(e){ return []; }
+  }
+  function saveHistory(items){ localStorage.setItem(STORE_KEY, JSON.stringify(items)); }
+  function clear(){
+    saveHistory([]); elMessages().innerHTML = '';
+    addBubble('ai', 'Hi! I can help you with navigation, form guidance, and summarising text. Try:<br>• “Where do I renew my licence?”<br>• “Open transport policy”<br>• “Summarise this: &lt;paste text&gt;”');
+  }
+  function renderHistory(){
+    const items = loadHistory();
+    elMessages().innerHTML = '';
+    items.forEach(i => addBubble(i.role, i.html || escapeHTML(i.text)));
+    if(items.length === 0) clear();
+  }
+
+
+  function escapeHTML(s){
+    return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+  }
+  function addBubble(role, html){
+    const div = document.createElement('div');
+    div.className = 'msg ' + role;
+    div.innerHTML = html;
+    elMessages().appendChild(div);
+    elMessages().scrollTop = elMessages().scrollHeight;
+    // persist
+    const items = loadHistory();
+    items.push({role, html});
+    saveHistory(items);
+    return div;
+  }
+  function addTyping(){
+    const d = document.createElement('div');
+    d.className = 'msg ai typing'; d.textContent = 'AI is typing…';
+    elMessages().appendChild(d); elMessages().scrollTop = elMessages().scrollHeight;
+    return d;
+  }
+
+
+  function read(text){
+    try{
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 1; utter.pitch = 1; utter.lang = 'en-GB';
+      speechSynthesis.cancel(); speechSynthesis.speak(utter);
+    }catch(e){}
+  }
+  function readLast(){
+    const nodes = elMessages().querySelectorAll('.msg.ai');
+    if(!nodes.length) return;
+    const last = nodes[nodes.length - 1].innerText;
+    read(last);
+  }
+
+
+  function clientRouter(query){
+    const q = query.toLowerCase();
+
+   
+    if(/licen[cs]e|renew/.test(q)){
+      return { type:'nav', redirect:'/forms/driving-licence/renew/', answer:'You can renew your driving licence here.' };
+    }
+    if(/transport|policy|infrastructure/.test(q)){
+      return { type:'nav', redirect:'/info/transport-policy/', answer:'Here’s the government transport policy page.' };
+    }
+
+  
+    const sumMatch = q.match(/(?:summari[sz]e|explain|tl;dr)[:\-\s]+(.+)/i);
+    if(sumMatch && sumMatch[1]){
+      return { type:'summary_local', payload: sumMatch[1] };
+    }
+
+   
+    return { type:'chat', answer:'I can help with licence renewals, transport policy, or summarising text. Try asking “Where do I renew my licence?”' };
+  }
+
+
+  async function askBackend(query){
+    try{
+      const res = await fetch('/api/navigate', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken') || '{{ csrf_token }}'},
+        body:JSON.stringify({query})
+      });
+      if(!res.ok) throw new Error('bad status');
+      return await res.json();
+    }catch(e){
+      return null; // let client router handle it
+    }
+  }
+
+  async function send(){
+    const q = elInput().value.trim();
+    if(!q) return;
+
+    addBubble('user', escapeHTML(q));
+    elInput().value = '';
+    const typing = addTyping();
+
+
+    let data = await askBackend(q);
+
+   
+    if(!data || (!data.redirect && !data.answer && !data.type)){
+      data = clientRouter(q);
+    }
+
+  
+    if(data.type === 'summary_local'){
+      typing.remove();
+
+      try{
+        const res = await fetch('/api/summarize', {
+          method:'POST',
+          headers:{'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken') || '{{ csrf_token }}'},
+          body: JSON.stringify({ text: data.payload, mode:'summary' })
+        });
+        if(res.ok){
+          const j = await res.json();
+          addBubble('ai', escapeHTML(j.summary || 'Here is a short summary.'));
+          read(j.summary || '');
+          return;
+        }
+      }catch(e){}
+    
+      const short = (data.payload.match(/[^.!?]+[.!?]+/g) || [data.payload]).slice(0,2).join(' ').trim();
+      addBubble('ai', escapeHTML(short));
+      read(short);
+      return;
+    }
+
+    typing.remove();
+    if(data.type === 'nav' && data.redirect){
+      addBubble('ai', `${escapeHTML(data.answer || 'This looks relevant.')}<br><a href="${data.redirect}">Go to page</a>`);
+      read((data.answer || '') + ' Go to page.');
+    } else {
+      const answer = data.answer || 'I’m not sure, but I can help with licence renewals, transport policy, or summarising text.';
+      addBubble('ai', escapeHTML(answer));
+      read(answer);
+    }
+  }
+
+  // expose
+  return { toggle, send, clear, readLast };
+})();
+</script>
